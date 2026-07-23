@@ -49,7 +49,7 @@ function CreateStudent() {
       const token = localStorage.getItem("token");
 
       const response = await axios.post(
-        "http://localhost:5000/api/student/create",
+        "https://college-erp-grqp.onrender.com/api/student/create",
         form,
         {
           headers: {

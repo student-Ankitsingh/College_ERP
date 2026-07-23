@@ -1,10 +1,16 @@
 import { useEffect, useState } from "react";
 
-import slide1 from "../assets/slide1.jpg";
-import slide2 from "../assets/slide2.jpg";
-import slide3 from "../assets/slide3.jpg";
+import Slide1 from "../assets/Slide1.jpg";
+import Slide2 from "../assets/Slide2.jpg";
+import Slide3 from "../assets/Slide3.jpg";
+import Slide4 from "../assets/Slide4.jpg";
 
-const slides = [slide1, slide2, slide3];
+const slides = [
+  Slide1,
+  Slide2,
+  Slide3,
+  Slide4,
+];
 
 function HeroSlider() {
   const [current, setCurrent] = useState(0);

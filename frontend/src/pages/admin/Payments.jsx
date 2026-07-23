@@ -22,7 +22,7 @@ function Payments() {
       const token = localStorage.getItem("token");
 
       const response = await axios.get(
-        "http://localhost:5000/api/student/pending",
+        "https://college-erp-grqp.onrender.com/api/student/pending",
         {
           headers: {
             authorization: token

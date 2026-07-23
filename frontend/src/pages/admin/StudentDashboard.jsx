@@ -21,7 +21,7 @@ function StudentDashboard() {
       const token = localStorage.getItem("token");
 
       const response = await axios.get(
-        "http://localhost:5000/api/student/all",
+        "https://college-erp-grqp.onrender.com/api/student/all",
         {
           headers: {
             authorization: token

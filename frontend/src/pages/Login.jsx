@@ -35,7 +35,7 @@ function Login() {
       setMsg("");
 
       const response = await axios.post(
-        "http://localhost:5000/api/auth/login",
+        "https://college-erp-grqp.onrender.com/api/auth/login",
         {
           loginId: form.loginId,
           password: form.password
