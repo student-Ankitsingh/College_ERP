@@ -1,43 +1,57 @@
+// models/User.js
 const mongoose = require("mongoose");
 
-const userSchema = new mongoose.Schema({
-
-    name : {
-        type : String,
-        required : true
+const userSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: true,
     },
 
-    fatherName : String,
-
-    enrollment : {
-        type : String,
-        unique : true
+    fatherName: {
+      type: String,
+      required: true,
     },
 
-    email : {
-        type : String,
-        unique : true,
-        sparse : true
+    enrollment: {
+      type: String,
+      unique: true,
     },
 
-    password : {
-        type : String,
-        required : true
+    regNo: {
+      type: String, // "Reg. No." field in UI
     },
 
-    course : String,
-    branch : String,
-    semester : String,
-    batch : String,
+    email: {
+      type: String,
+      unique: true,
+      sparse: true,
+    },
 
-    scholarNumber : String,
+    password: {
+      type: String,
+      required: true,
+    },
 
-    role : {
-        type : String,
-        enum : ["student", "admin"],
-        default : "student"
-    }
+    institute: {
+      type: String,
+      default: "MIT", // "Institute" dropdown in UI
+    },
 
-}, { timestamps : true });
+    course: String,
+    branch: String,
+    semester: String,
+    batch: String, // Batch Year e.g. "2022-2023"
+
+    scholarNumber: String,
+
+    role: {
+      type: String,
+      enum: ["student", "admin"],
+      default: "student",
+    },
+  },
+  { timestamps: true },
+);
 
 module.exports = mongoose.model("User", userSchema);
