@@ -1,4 +1,4 @@
-import slide1 from "../assets/slide1.jpg";
+import Slide1 from "../assets/Slide1.jpg";
 
 function AdmissionSection() {
   return (
@@ -16,7 +16,7 @@ function AdmissionSection() {
           </p>
 
           <img
-            src={slide1}
+            src={Slide1}
             alt="campus"
             className="rounded-3xl shadow-xl"
           />
