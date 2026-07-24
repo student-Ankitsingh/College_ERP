@@ -9,22 +9,23 @@ const studentRoutes = require("./routes/studentRoutes");
 
 const app = express();
 
-
 // DATABASE CONNECTION
 connectDB();
 
-
 // MIDDLEWARE
-app.use(cors());
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL,
+    credentials: true,
+  }),
+);
 app.use(express.json());
-
 
 // ROUTES
 app.use("/api/auth", authRoutes);
 app.use("/api/student", studentRoutes);
 
-
 // SERVER
 app.listen(5000, () => {
-    console.log("Server Running On Port 5000");
+  console.log("Server Running On Port 5000");
 });

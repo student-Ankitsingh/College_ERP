@@ -1,4 +1,3 @@
-// models/Payment.js
 const mongoose = require("mongoose");
 
 const paymentSchema = new mongoose.Schema(
@@ -9,45 +8,57 @@ const paymentSchema = new mongoose.Schema(
       required: true,
     },
 
-    // ---- Fee Session / Institute Info ----
+    // Fee Session / Institute
     feeSession: {
-      type: String, // e.g. "2026-2027"
+      type: String,
       required: true,
+      trim: true,
     },
 
     institute: {
-      type: String, // e.g. "MIT"
+      type: String,
       required: true,
+      trim: true,
     },
 
     receiptNo: {
       type: String,
+      trim: true,
     },
 
     feeType: {
-      type: String, // e.g. "COMMON"
+      type: String,
       default: "COMMON",
+      trim: true,
     },
 
     batchYear: {
-      type: String, // e.g. "2022-2023"
+      type: String,
+      trim: true,
     },
 
-    // ---- Year Selection (1/2/3/4 Year checkboxes) ----
+    // Selected Year
     yearSelected: {
       type: String,
       enum: ["1 Year", "2 Year", "3 Year", "4 Year"],
     },
 
-    // ---- Amounts ----
+    // Fee Amounts
     totalFees: {
       type: Number,
       required: true,
+      default: 0,
+    },
+
+    paidAmount: {
+      type: Number,
+      default: 0,
     },
 
     pendingAmount: {
       type: Number,
       required: true,
+      default: 0,
     },
 
     netPayingAmt: {
@@ -65,15 +76,24 @@ const paymentSchema = new mongoose.Schema(
       default: 0,
     },
 
-    // ---- Payment History ----
+    // Payment History
     transactions: [
       {
-        amount: Number,
-        receiptNo: String,
+        amount: {
+          type: Number,
+          default: 0,
+        },
+
+        receiptNo: {
+          type: String,
+          trim: true,
+        },
+
         paidOn: {
           type: Date,
           default: Date.now,
         },
+
         status: {
           type: String,
           enum: ["success", "pending", "failed"],
@@ -88,7 +108,9 @@ const paymentSchema = new mongoose.Schema(
       default: "unpaid",
     },
   },
-  { timestamps: true },
+  {
+    timestamps: true,
+  },
 );
 
 module.exports = mongoose.model("Payment", paymentSchema);

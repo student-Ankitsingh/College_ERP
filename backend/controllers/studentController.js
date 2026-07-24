@@ -1,19 +1,15 @@
 // controllers/studentController.js
+
 const User = require("../models/User");
 const Payment = require("../models/Payment");
 const bcrypt = require("bcryptjs");
 
-// ================= STUDENT MANAGEMENT =================
+// =======================================================
+// CREATE STUDENT (ADMIN ONLY)
+// =======================================================
 
-// CREATE STUDENT (admin only)
 exports.createStudent = async (req, res) => {
   try {
-    if (req.user.role !== "admin") {
-      return res.status(403).json({
-        message: "Access Denied",
-      });
-    }
-
     const {
       name,
       fatherName,
@@ -32,11 +28,21 @@ exports.createStudent = async (req, res) => {
       receiptNo,
     } = req.body;
 
-    const studentExist = await User.findOne({ enrollment });
-
-    if (studentExist) {
+    if (!name || !fatherName || !enrollment || !password) {
       return res.status(400).json({
-        message: "User already Exists",
+        success: false,
+        message: "Required fields are missing",
+      });
+    }
+
+    const existingStudent = await User.findOne({
+      enrollment,
+    });
+
+    if (existingStudent) {
+      return res.status(400).json({
+        success: false,
+        message: "Student already exists",
       });
     }
 
@@ -64,118 +70,184 @@ exports.createStudent = async (req, res) => {
       receiptNo,
       feeType: feeType || "COMMON",
       batchYear: batch,
-      totalFees,
-      pendingAmount: totalFees,
+      totalFees: Number(totalFees) || 0,
+      paidAmount:0,
+      pendingAmount: Number(totalFees) || 0,
+      status: "unpaid",
     });
 
     res.status(201).json({
+      success: true,
       message: "Student Created Successfully",
       student,
     });
   } catch (err) {
     res.status(500).json({
+      success: false,
       message: err.message,
     });
   }
 };
 
-// GET ALL STUDENTS (used by StudentDashboard.jsx -> /api/student/all)
+// =======================================================
+// GET ALL STUDENTS (ADMIN)
+// =======================================================
+
 exports.getStudents = async (req, res) => {
   try {
-    const students = await User.find({
+    const students = await User.find(
+      {
+        role: "student",
+      },
+      {
+        password: 0,
+      },
+    ).sort({
+      createdAt: -1,
+    });
+
+    res.status(200).json({
+      success: true,
+      count: students.length,
+      students,
+    });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
+
+// =======================================================
+// ADMIN DASHBOARD STATS
+// =======================================================
+
+exports.getStats = async (req, res) => {
+  try {
+    const totalStudents = await User.countDocuments({
       role: "student",
     });
 
-    res.status(200).json(students);
-  } catch (err) {
-    res.status(500).json({
-      message: err.message,
-    });
-  }
-};
-
-// GET DASHBOARD STATS (Total Students / Pending Fees / Total Income cards)
-exports.getStats = async (req, res) => {
-  try {
-    const totalStudents = await User.countDocuments({ role: "student" });
-
-    const agg = await Payment.aggregate([
+    const paymentStats = await Payment.aggregate([
       {
         $group: {
           _id: null,
-          totalFees: { $sum: "$totalFees" },
-          totalPending: { $sum: "$pendingAmount" },
+          totalFees: {
+            $sum: "$totalFees",
+          },
+          totalPending: {
+            $sum: "$pendingAmount",
+          },
         },
       },
     ]);
 
-    const totalFees = agg[0]?.totalFees || 0;
-    const totalPending = agg[0]?.totalPending || 0;
+    const totalFees = paymentStats[0]?.totalFees || 0;
+
+    const totalPending = paymentStats[0]?.totalPending || 0;
+
     const totalIncome = totalFees - totalPending;
 
+    const paidStudents = await Payment.countDocuments({
+      status: "paid",
+    });
+
+    const partialStudents = await Payment.countDocuments({
+      status: "partial",
+    });
+
+    const unpaidStudents = await Payment.countDocuments({
+      status: "unpaid",
+    });
+
     res.status(200).json({
+      success: true,
       totalStudents,
-      totalPending,
+      totalFees,
       totalIncome,
+      totalPending,
+      paidStudents,
+      partialStudents,
+      unpaidStudents,
     });
   } catch (err) {
     res.status(500).json({
+      success: false,
       message: err.message,
     });
   }
 };
 
-// ================= FEE PAYMENT (Online Fee Payment page) =================
+// =======================================================
+// GET STUDENT FEE DETAILS (STUDENT DASHBOARD)
+// =======================================================
 
-// GET FEE DETAILS -> auto-fills the payment form for the logged-in student
 exports.getFeeDetails = async (req, res) => {
   try {
-    const studentId = req.user.id; // from JWT payload
+    const studentId = req.user.id;
 
-    const student = await User.findById(studentId);
+    const student = await User.findById(studentId).select("-password");
 
     if (!student) {
       return res.status(404).json({
+        success: false,
         message: "Student Not Found",
       });
     }
 
     const payment = await Payment.findOne({
       studentId,
-      status: { $ne: "paid" },
     }).sort({ createdAt: -1 });
 
     res.status(200).json({
-      // Left column
-      feeSession: payment?.feeSession || "2026-2027",
-      institute: student.institute,
-      studentName: student.name,
-      fatherName: student.fatherName,
-      enrolmentNo: student.enrollment,
-      regNo: student.regNo || "",
+      success: true,
 
-      // Right column
-      receiptNo: payment?.receiptNo || "",
-      feeType: payment?.feeType || "COMMON",
-      batchYear: student.batch,
-      course: student.course,
-      branch: student.branch,
-      semester: student.semester,
+      student: {
+        _id: student._id,
+        name: student.name,
+        fatherName: student.fatherName,
+        enrollment: student.enrollment,
+        regNo: student.regNo,
+        institute: student.institute,
+        course: student.course,
+        branch: student.branch,
+        semester: student.semester,
+        batch: student.batch,
+        scholarNumber: student.scholarNumber,
+      },
 
-      // Bottom
-      scholarNo: student.scholarNumber,
-      paymentId: payment?._id || null,
-      pendingAmount: payment?.pendingAmount || 0,
-      totalFees: payment?.totalFees || 0,
+      payment: payment
+        ? {
+            paymentId: payment._id,
+            feeSession: payment.feeSession,
+            institute: payment.institute,
+            receiptNo: payment.receiptNo,
+            feeType: payment.feeType,
+            batchYear: payment.batchYear,
+            yearSelected: payment.yearSelected,
+            totalFees: payment.totalFees,
+            pendingAmount: payment.pendingAmount,
+            netPayingAmt: payment.netPayingAmt,
+            adjustAmount: payment.adjustAmount,
+            totalPayingAmt: payment.totalPayingAmt,
+            status: payment.status,
+            transactions: payment.transactions,
+          }
+        : null,
     });
   } catch (err) {
     res.status(500).json({
+      success: false,
       message: err.message,
     });
   }
 };
 
-// PAY FEE -> handles "Pay Now" button
+// =======================================================
+// PAY FEE
+// =======================================================
+
 exports.payFee = async (req, res) => {
   try {
     const studentId = req.user.id;
@@ -195,27 +267,44 @@ exports.payFee = async (req, res) => {
 
     if (!payment) {
       return res.status(404).json({
+        success: false,
         message: "Payment Record Not Found",
       });
     }
 
-    if (!totalPayingAmt || totalPayingAmt <= 0) {
+    const payingAmount = Number(totalPayingAmt);
+
+    if (!payingAmount || payingAmount <= 0) {
       return res.status(400).json({
+        success: false,
         message: "Invalid Paying Amount",
       });
     }
 
+    if (payingAmount > payment.pendingAmount) {
+      return res.status(400).json({
+        success: false,
+        message: "Paying amount cannot exceed pending amount",
+      });
+    }
+
     payment.yearSelected = yearSelected;
-    payment.netPayingAmt = netPayingAmt;
+    payment.netPayingAmt = Number(netPayingAmt) || payingAmount;
     payment.adjustAmount = adjustAmount;
-    payment.totalPayingAmt = totalPayingAmt;
+    payment.totalPayingAmt += payingAmount;
+    payment.paidAmount += payingAmount;
 
-    payment.pendingAmount = Math.max(payment.pendingAmount - totalPayingAmt, 0);
+    payment.pendingAmount = payment.pendingAmount - payingAmount;
 
-    payment.status = payment.pendingAmount === 0 ? "paid" : "partial";
+    if (payment.pendingAmount <= 0) {
+      payment.pendingAmount = 0;
+      payment.status = "paid";
+    } else {
+      payment.status = "partial";
+    }
 
     payment.transactions.push({
-      amount: totalPayingAmt,
+      amount: payingAmount,
       receiptNo: payment.receiptNo,
       status: "success",
     });
@@ -223,26 +312,45 @@ exports.payFee = async (req, res) => {
     await payment.save();
 
     res.status(200).json({
+      success: true,
       message: "Payment Successful",
       payment,
     });
   } catch (err) {
     res.status(500).json({
+      success: false,
       message: err.message,
     });
   }
 };
 
-// GET PENDING PAYMENTS (admin view)
+// =======================================================
+// ADMIN - PENDING PAYMENTS
+// =======================================================
+
 exports.pendingPayments = async (req, res) => {
   try {
-    const pending = await Payment.find({
-      pendingAmount: { $gt: 0 },
-    }).populate("studentId");
+    const pendingPayments = await Payment.find({
+      pendingAmount: {
+        $gt: 0,
+      },
+    })
+      .populate(
+        "studentId",
+        "name fatherName enrollment regNo institute course branch semester batch scholarNumber",
+      )
+      .sort({
+        createdAt: -1,
+      });
 
-    res.status(200).json(pending);
+    res.status(200).json({
+      success: true,
+      count: pendingPayments.length,
+      payments: pendingPayments,
+    });
   } catch (err) {
     res.status(500).json({
+      success: false,
       message: err.message,
     });
   }
