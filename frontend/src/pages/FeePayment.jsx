@@ -231,10 +231,10 @@ function FeePayment() {
 
                   <select
                     className="border border-gray-500 h-[30px] px-2 text-[12px]"
-                    value={form.feeSession}
+                    value={formData.feeSession}
                     disabled
                   >
-                    <option>{form.feeSession}</option>
+                    <option>{formData.feeSession}</option>
                   </select>
                 </div>
 
@@ -243,10 +243,10 @@ function FeePayment() {
 
                   <select
                     className="border border-gray-500 h-[30px] px-2 text-[12px]"
-                    value={form.institute}
+                    value={formData.institute}
                     disabled
                   >
-                    <option>{form.institute}</option>
+                    <option>{formData.institute}</option>
                   </select>
                 </div>
 
@@ -255,7 +255,7 @@ function FeePayment() {
 
                   <input
                     type="text"
-                    value={form.studentName}
+                    value={formData.studentName}
                     readOnly
                     className="border border-gray-500 h-[30px] px-2 text-[12px]"
                   />
@@ -266,7 +266,7 @@ function FeePayment() {
 
                   <input
                     type="text"
-                    value={form.fatherName}
+                    value={formData.fatherName}
                     readOnly
                     className="border border-gray-500 h-[30px] px-2 text-[12px]"
                   />
@@ -277,7 +277,7 @@ function FeePayment() {
 
                   <input
                     type="text"
-                    value={form.enrolmentNo}
+                    value={formData.enrolmentNo}
                     readOnly
                     className="border border-gray-500 h-[30px] px-2 text-[12px]"
                   />
@@ -288,7 +288,7 @@ function FeePayment() {
 
                   <input
                     type="text"
-                    value={form.regNo}
+                    value={formData.regNo}
                     readOnly
                     className="border border-gray-500 h-[30px] px-2 text-[12px]"
                   />
@@ -302,7 +302,7 @@ function FeePayment() {
 
                   <input
                     type="text"
-                    value={form.receiptNo}
+                    value={formData.receiptNo}
                     readOnly
                     className="border border-gray-500 h-[30px] px-2 text-[12px]"
                   />
@@ -313,10 +313,10 @@ function FeePayment() {
 
                   <select
                     className="border border-gray-500 h-[30px] px-2 text-[12px]"
-                    value={form.feeType}
+                    value={formData.feeType}
                     disabled
                   >
-                    <option>{form.feeType}</option>
+                    <option>{formData.feeType}</option>
                   </select>
                 </div>
 
@@ -325,7 +325,7 @@ function FeePayment() {
 
                   <input
                     type="text"
-                    value={form.batchYear}
+                    value={formData.batchYear}
                     readOnly
                     className="border border-gray-500 h-[30px] px-2 text-[12px]"
                   />
@@ -336,7 +336,7 @@ function FeePayment() {
 
                   <input
                     type="text"
-                    value={form.course}
+                    value={formData.course}
                     readOnly
                     className="border border-gray-500 h-[30px] px-2 text-[12px]"
                   />
@@ -347,7 +347,7 @@ function FeePayment() {
 
                   <input
                     type="text"
-                    value={form.branch}
+                    value={formData.branch}
                     readOnly
                     className="border border-gray-500 h-[30px] px-2 text-[12px]"
                   />
@@ -358,7 +358,7 @@ function FeePayment() {
 
                   <input
                     type="text"
-                    value={form.semester}
+                    value={formData.semester}
                     readOnly
                     className="border border-gray-500 h-[30px] px-2 text-[12px]"
                   />
@@ -373,7 +373,7 @@ function FeePayment() {
 
                 <input
                   type="text"
-                  value={form.scholarNo}
+                  value={formData.scholarNo}
                   readOnly
                   className="border border-gray-500 h-[30px] w-[110px] px-2 text-[12px]"
                 />
@@ -389,7 +389,7 @@ function FeePayment() {
                       type="radio"
                       name="yearSelected"
                       value={year}
-                      checked={form.yearSelected === year}
+                      checked={formData.yearSelected === year}
                       onChange={handleChange}
                     />
 
@@ -408,7 +408,7 @@ function FeePayment() {
 
                 <input
                   type="text"
-                  value={form.pendingAmount}
+                  value={formData.pendingAmount}
                   readOnly
                   className="border border-red-400 bg-red-50 h-[32px] w-[150px] px-2 font-semibold text-red-600"
                 />
@@ -422,7 +422,7 @@ function FeePayment() {
 
                 <input
                   type="text"
-                  value={form.totalFees}
+                  value={formData.totalFees}
                   readOnly
                   className="border border-green-400 bg-green-50 h-[32px] w-[150px] px-2 font-semibold text-green-700"
                 />
@@ -441,7 +441,7 @@ function FeePayment() {
                   <input
                     type="number"
                     name="netPayingAmt"
-                    value={form.netPayingAmt}
+                    value={formData.netPayingAmt}
                     onChange={handleChange}
                     className="border border-gray-400 h-[32px] w-full sm:w-[150px] px-2 text-[13px] outline-none"
                   />
@@ -450,7 +450,7 @@ function FeePayment() {
                     <input
                       type="checkbox"
                       name="adjustAmount"
-                      checked={form.adjustAmount}
+                      checked={formData.adjustAmount}
                       onChange={handleChange}
                     />
                     Adjust Amount
@@ -468,7 +468,7 @@ function FeePayment() {
                   <input
                     type="number"
                     name="totalPayingAmt"
-                    value={form.totalPayingAmt}
+                    value={formData.totalPayingAmt}
                     onChange={handleChange}
                     className="border border-gray-400 h-[32px] w-full sm:w-[150px] px-2 text-[13px] outline-none"
                   />
